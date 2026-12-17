@@ -1,0 +1,12 @@
+# k3s ships with the Traefik ingress controller listening on port 80 of the node.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: crm
+spec:
+  rules:
+    - http:
+        paths:
+          - { path: /companies,  pathType: Prefix, backend: { service: { name: contacts-api,   port: { number: 8000 } } } }
+          - { path: /contacts,   pathType: Prefix, backend: { service: { name: contacts-api,   port: { number: 8000 } } } }
+          - { path: /activities, pathType: Prefix, backend: { service: { name: activities-api, port: { number: 8080 } } } }

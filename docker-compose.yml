@@ -1,0 +1,39 @@
+# Plain-Docker smoke test (run on the EC2 box): docker compose up --build
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: crm
+      POSTGRES_PASSWORD: crm
+      POSTGRES_DB: crm
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crm"]
+      interval: 5s
+      retries: 10
+
+  mongo:
+    image: mongo:7
+    volumes: [mongodata:/data/db]
+
+  contacts-api:
+    build: ./contacts-api
+    image: contacts-api:0.1.0
+    environment:
+      DATABASE_URL: postgresql+psycopg://crm:crm@postgres:5432/crm
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  activities-api:
+    build: ./activities-api
+    image: activities-api:0.1.0
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/crm
+      CONTACTS_API_URL: http://contacts-api:8000
+    ports: ["8080:8080"]
+    depends_on: [mongo, contacts-api]
+
+volumes:
+  pgdata:
+  mongodata:
